@@ -1,21 +1,38 @@
 
-#include<square>
+// #include<square>
 using namespace std;
 struct fib{
-    unsigned long long ___mod = 0;
-    unsigned long long operator() (unsigned long long x) {
+    unsigned int ___mod = 0;
+    unsigned int check(unsigned long long x) {
+        const auto r = ___mod;
+
+        const unsigned int a = 1, b = 1, c = 1, d = 0;
+        unsigned int pa = 1, pb = 0, pc = 0, pd = 1;
+
+        int t = __lg(x);
+        for(unsigned long long mask = 1ULL << t; mask > 0; mask = mask >> 1) {
+            unsigned int q = (1ULL * pa * pa + 1ULL * pb * pc) % r;
+            unsigned int w = (1ULL * pa * pb + 1ULL * pb * pd) % r;
+            unsigned int s = (1ULL * pc * pa + 1ULL * pd * pc) % r;
+            unsigned int f = (1ULL * pc * pb + 1ULL * pd * pd) % r;
+            pa = q, pb = w, pc = s, pd = f;
+
+            if(x & mask) {
+                unsigned int q = (1ULL * pa * a + 1ULL * pb * c) % r;
+                unsigned int w = (1ULL * pa * b + 1ULL * pb * d) % r;
+                unsigned int s = (1ULL * pc * a + 1ULL * pd * c) % r;
+                unsigned int f = (1ULL * pc * b + 1ULL * pd * d) % r;
+                pa = q, pb = w, pc = s, pd = f;
+            }
+        }
+
+        return pa;
+    }
+    inline unsigned int operator() (unsigned long long x) {
         assert(x >= 0);
         if(x == 0) return 0;
-        vector<vector<unsigned long long>>pre({{1,1},{1,0}});
-        vector<vector<unsigned long long>>f({{1,0},{0,0}});
-        t<unsigned long long>p(pre);
-        t<unsigned long long>v(f);
-        if(___mod != 0) {
-            p.mod(___mod);
-            v.mod(___mod);
-        }
-        return ((p ^ x) * v).f.at(1).at(0);
+        return check(x - 1);
     }
-    fib(unsigned long long x = 0):
+    fib(unsigned int x = 0):
         ___mod(x) {};
 };

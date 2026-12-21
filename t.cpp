@@ -1,71 +1,28 @@
 // Author : ysh
-// 2026/11/12 Thu 12:40:49
-#include<iostream>
-#include<cassert>
-#include<mpi.h>
-#include<slow>
+// 2026/12/21 Mon 14:40:55
+#include<bits/stdc++.h>
+#include<omp.h>
 using namespace std;
-#define world MPI_COMM_WORLD
-vector<int>f;
-inline deque<int> mg(int l, int r) {
-    if(l == r) return {f.at(l)};
+#include<fib>
+#include<slow>
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(0);
 
-    int mid = (l + r) >> 1;
+    int a, b;
 
-    auto ll = mg(l, mid);
-    auto rr = mg(mid + 1, r);
+    vc<pair<int, int>>f;
+    f.reserve(200000);
 
-    #undef nl
-    int nl, nr;nl = nr = 0;
-    int now = 0;
+    while(cin>>a>>b) f.emplace_back(a + 2, b);
 
-    deque<int>f(r - l + 1);
-    while(!(nl == mid - l + 1 && nr == r - mid)) {
-        if(nl == mid - l + 1) f.at(now++) = rr.at(nr++);
-        else if(nr == r - mid) f.at(now++) = ll.at(nl++);
-        else {
-            if(ll.at(nl) < rr.at(nr)) f.at(now++) = ll.at(nl++);
-            else f.at(now++) = rr.at(nr++);
-        }
-    }
+    int n = f.size();
+    vc<int>ans(n);
 
-    return f;
-}
-int main(int ac, char* as[]) {
-    // ios::sync_with_stdio(false);
-    // cin.tie(0);
+    #pragma omp parallel for schedule(auto)
+    re(i, n) ans[i] = fib(f[i].second)(f[i].first);
 
-    MPI_Init(&ac, &as);
+    repo(&i, ans) outl(i);
 
-    int rank, ws;
-
-    MPI_Comm_rank(world, &rank);
-    MPI_Comm_size(world, &ws);
-
-    {
-        int n;
-        if(rank == 0) cin>>n;
-
-        MPI_Bcast(&n, 1, MPI_INT, 0, world);
-
-        vector<int>f(n);
-        if(rank == 0) cin>>f;
-        while(n % ws) n++, f.push_back(-1);
-
-        int m = n / ws;
-        vector<int>v(m);
-
-        MPI_Scatter(f.data(), m, MPI_INT, v.data(), m, MPI_INT, 0, world);
-
-        ::f = v;
-
-        auto p = mg(0, m - 1);
-        vector<int>ans(p.begin(), p.end());
-
-        MPI_Gather(ans.data(), m, MPI_INT, f.data(), m, MPI_INT, 0, world);
-
-        outl(f);
-    }
-
-    MPI_Finalize();
+    return 0;
 }
