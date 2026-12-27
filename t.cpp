@@ -44,5 +44,6 @@ int main() {
 
     for(int &i : ans) cout<<i<<"\n";
 
+    // cout<<ans;
     return 0;
 }
